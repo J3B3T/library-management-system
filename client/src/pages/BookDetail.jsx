@@ -147,3 +147,33 @@ function BookDetail() {
 }
 
 export default BookDetail
+
+
+import { useReadingList } from '../context/ReadingListContext';
+
+const BookDetail = ({ book }) => {
+  const { addBook, removeBook, readingList } = useReadingList();
+
+  const isAdded = readingList.some(
+    (item) => item.id === book.id
+  );
+
+  return (
+    <div>
+      <h2>{book.title}</h2>
+      <p>{book.author}</p>
+
+      {isAdded ? (
+        <button onClick={() => removeBook(book.id)}>
+          Remove from Reading List
+        </button>
+      ) : (
+        <button onClick={() => addBook(book)}>
+          Add to Reading List
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default BookDetail;
