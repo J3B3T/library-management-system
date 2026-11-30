@@ -39,3 +39,70 @@ model Book {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+model BorrowRequest {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  status     BorrowStatus @default(PENDING)
+  requestDate DateTime    @default(now())
+  dueDate    DateTime?
+  returnedAt  DateTime?
+  fineAmount Float       @default(0)
+
+  user       User        @relation(fields: [userId], references: [id])
+  items      BorrowRequestItem[]
+
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model BorrowRequestItem {
+  id              Int           @id @default(autoincrement())
+  borrowRequestId  Int
+  bookId           Int
+
+  borrowRequest    BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  book             Book          @relation(fields: [bookId], references: [id])
+
+  @@unique([borrowRequestId, bookId])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  capacity     Int
+  bookings     Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  spaceId     Int
+  startTime   DateTime
+  endTime     DateTime
+  status      BookingStatus @default(PENDING)
+  purpose     String?
+
+  user        User          @relation(fields: [userId], references: [id])
+  space       Space          @relation(fields: [spaceId], references: [id])
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([spaceId, startTime, endTime])
+}
